@@ -1,0 +1,342 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+
+    --primary: 245 80% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 245 80% 70%;
+
+    --secondary: 245 60% 94%;
+    --secondary-foreground: 0 0% 0%;
+
+    --muted: 240 10% 96%;
+    --muted-foreground: 240 10% 40%;
+
+    --accent: 75 90% 55%;
+    --accent-foreground: 0 0% 0%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 10% 90%;
+    --input: 240 10% 90%;
+    --ring: 245 80% 60%;
+
+    --radius: 1.5rem;
+    /* More rounded as per design */
+
+    /* Updated Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(245, 60%, 94%) 0%, hsl(245, 40%, 98%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(75, 90%, 55%) 0%, hsl(85, 90%, 65%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(240, 10%, 98%));
+    --gradient-card: linear-gradient(145deg, hsl(0, 0%, 100% / 0.95), hsl(240, 10%, 98% / 0.7));
+    --gradient-header: linear-gradient(90deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-sidebar: linear-gradient(180deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-button: linear-gradient(135deg, hsl(0, 0%, 0%) 0%, hsl(0, 0%, 10%) 100%);
+    /* Black button */
+    --gradient-button-hover: linear-gradient(135deg, hsl(0, 0%, 10%) 0%, hsl(0, 0%, 20%) 100%);
+
+    --shadow-sm: 0 1px 2px 0 hsl(245 80% 60% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(245 80% 60% / 0.1);
+    --shadow-lg: 0 10px 15px -3px hsl(245 80% 60% / 0.1);
+    --shadow-elegant: 0 10px 30px -10px hsl(245 80% 60% / 0.2);
+    --shadow-glow: 0 0 40px hsl(245 80% 60% / 0.3);
+
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 10% 10%;
+    --sidebar-primary: 245 80% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 10% 96%;
+    --sidebar-accent-foreground: 240 10% 10%;
+    --sidebar-border: 240 10% 90%;
+    --sidebar-ring: 245 80% 60%;
+  }
+
+  .dark {
+    --background: 245 40% 10%;
+    --foreground: 0 0% 100%;
+
+    --card: 245 40% 13%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 245 40% 13%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 245 80% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 245 80% 70%;
+
+    --secondary: 245 30% 20%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 245 30% 20%;
+    --muted-foreground: 245 20% 70%;
+
+    --accent: 75 90% 55%;
+    --accent-foreground: 0 0% 0%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 245 30% 20%;
+    --input: 245 30% 20%;
+    --ring: 245 80% 60%;
+
+    /* Dark mode gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(245, 30%, 20%) 0%, hsl(245, 30%, 25%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(75, 90%, 55%) 0%, hsl(85, 90%, 65%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(245, 40%, 10%), hsl(245, 40%, 13%));
+    --gradient-card: linear-gradient(145deg, hsl(245, 40%, 13% / 0.95), hsl(245, 40%, 10% / 0.7));
+    --gradient-header: linear-gradient(90deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-sidebar: linear-gradient(180deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-button: linear-gradient(135deg, hsl(245, 80%, 60%) 0%, hsl(260, 70%, 75%) 100%);
+    --gradient-button-hover: linear-gradient(135deg, hsl(260, 70%, 75%) 0%, hsl(245, 80%, 60%) 100%);
+
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.3);
+    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.4);
+    --shadow-elegant: 0 10px 30px -10px hsl(245 80% 60% / 0.5);
+    --shadow-glow: 0 0 40px hsl(245 80% 60% / 0.4);
+
+    --sidebar-background: 245 40% 10%;
+    --sidebar-foreground: 240 10% 90%;
+    --sidebar-primary: 245 80% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 245 30% 20%;
+    --sidebar-accent-foreground: 240 10% 90%;
+    --sidebar-border: 245 30% 20%;
+    --sidebar-ring: 245 80% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+
+  .hover-lift {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  .hover-lift:hover {
+    @apply -translate-y-1 shadow-elegant;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-primary bg-clip-text text-transparent;
+  }
+
+  /* Additional gradient utilities */
+  .bg-gradient-header {
+    background-image: var(--gradient-header);
+  }
+
+  .bg-gradient-sidebar {
+    background-image: var(--gradient-sidebar);
+  }
+
+  .bg-gradient-button {
+    background-image: var(--gradient-button);
+  }
+
+  .bg-gradient-button-hover:hover {
+    background-image: var(--gradient-button-hover);
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes pulseGlow {
+
+    0%,
+    100% {
+      box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+    }
+
+    50% {
+      box-shadow: 0 0 40px hsl(var(--primary) / 0.6);
+    }
+  }
+
+  @keyframes shake {
+
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+      transform: translateX(-5px);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+
+  @keyframes bounceIn {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    50% {
+      transform: scale(1.1);
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .animate-shake {
+    animation: shake 0.5s ease-in-out;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s infinite ease-in-out;
+}
