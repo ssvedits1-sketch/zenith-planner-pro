@@ -24,16 +24,17 @@ const Auth = () => {
   const [pinError, setPinError] = useState(false);
   const [storedPin, setStoredPin] = useState<string | null>(null);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
-  
+
   // Setup form state
   const [displayName, setDisplayName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [gender, setGender] = useState("");
   const [phone, setPhone] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [newPin, setNewPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [setupStep, setSetupStep] = useState<"info" | "pin">("info");
-  
+
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -46,7 +47,7 @@ const Auth = () => {
     // Check local storage for PIN
     const pin = localStorage.getItem('zenith-pin');
     const prefs = localStorage.getItem('zenith-preferences');
-    
+
     if (pin) {
       setStoredPin(pin);
       setHasProfile(true);
@@ -72,11 +73,11 @@ const Auth = () => {
   const handlePinVerify = async (pin: string) => {
     setLoading(true);
     setPinError(false);
-    
+
     if (storedPin && btoa(pin) === storedPin) {
       // Sign in anonymously or restore session
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (session) {
         toast({
           title: "Welcome back!",
@@ -116,11 +117,11 @@ const Auth = () => {
     try {
       // Check if biometric is available and configured
       const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-      
+
       if (available) {
         // For demo, we'll simulate biometric success
         const { data: { session } } = await supabase.auth.getSession();
-        
+
         if (session) {
           navigate("/");
         } else {
@@ -153,14 +154,24 @@ const Auth = () => {
 
   const handleSetupInfo = (e: React.FormEvent) => {
     e.preventDefault();
+    const newErrors: Record<string, string> = {};
+
     if (!displayName.trim()) {
-      toast({
-        title: "Name Required",
-        description: "Please enter your name.",
-        variant: "destructive",
-      });
+      newErrors.displayName = "Name is required";
+    } else if (displayName.length < 2) {
+      newErrors.displayName = "Name must be at least 2 characters";
+    }
+
+    if (phone && !/^\+?[1-9]\d{9,14}$/.test(phone.replace(/\s/g, ""))) {
+      newErrors.phone = "Invalid format (+91 9876543210)";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
+
+    setErrors({});
     setSetupStep("pin");
   };
 
@@ -177,12 +188,36 @@ const Auth = () => {
     setLoading(true);
     try {
       // Sign in anonymously first
-      const { error: authError } = await supabase.auth.signInAnonymously();
+      const { data: authData, error: authError } = await supabase.auth.signInAnonymously();
       if (authError) throw authError;
+
+      const user = authData.user;
+      if (!user) throw new Error("Failed to create user");
+
+      // Save to Supabase user_profiles table immediately
+      const profileData = {
+        user_id: user.id,
+        display_name: displayName,
+        date_of_birth: dateOfBirth || null,
+        gender: gender || null,
+        phone: phone || null,
+        pin_hash: btoa(newPin),
+        biometric_enabled: false,
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error: profileError } = await supabase
+        .from("user_profiles")
+        .upsert([profileData]);
+
+      if (profileError) {
+        console.error("Profile sync error:", profileError);
+        // We continue anyway as we have local storage as backup
+      }
 
       // Save PIN locally
       localStorage.setItem('zenith-pin', btoa(newPin));
-      
+
       // Save preferences
       localStorage.setItem('zenith-preferences', JSON.stringify({
         pinEnabled: true,
@@ -192,12 +227,11 @@ const Auth = () => {
         language: 'en',
       }));
 
-      // Save personal data locally
-      localStorage.setItem('zenith-profile', JSON.stringify({
-        displayName,
-        dateOfBirth,
-        gender,
-        phone,
+      // Save personal data locally with CORRECT KEY and format
+      localStorage.setItem('zenith-user-profile', JSON.stringify({
+        ...profileData,
+        id: user.id, // Supabase ID or local ID
+        created_at: new Date().toISOString(),
       }));
 
       toast({
@@ -229,7 +263,7 @@ const Auth = () => {
       <div className="absolute inset-0 opacity-20">
         <LottieAnimation type="calendar" className="h-full w-full" />
       </div>
-      
+
       <Card className="w-full max-w-md relative z-10 shadow-elegant backdrop-blur-sm bg-card/95 animate-scale-in">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
@@ -240,14 +274,14 @@ const Auth = () => {
             {hasProfile ? "Enter your PIN to continue" : "Set up your planner"}
           </CardDescription>
         </CardHeader>
-        
+
         <CardContent>
           {hasProfile ? (
             <div className="space-y-6">
               <div className="text-center">
                 <p className="text-sm text-muted-foreground mb-4">Enter your 4-digit PIN</p>
-                <PinInput 
-                  onComplete={handlePinVerify} 
+                <PinInput
+                  onComplete={handlePinVerify}
                   error={pinError}
                 />
               </div>
@@ -292,7 +326,9 @@ const Auth = () => {
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Enter your name"
                       required
+                      className={errors.displayName ? "border-red-500" : ""}
                     />
+                    {errors.displayName && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.displayName}</p>}
                   </div>
 
                   <div className="space-y-2">
@@ -328,7 +364,9 @@ const Auth = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 XXXXX XXXXX"
+                      className={errors.phone ? "border-red-500" : ""}
                     />
+                    {errors.phone && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.phone}</p>}
                   </div>
 
                   <Button type="submit" className="w-full">
@@ -351,8 +389,8 @@ const Auth = () => {
                     {newPin && (
                       <div className="animate-fade-in">
                         <Label className="text-center block mb-2">Confirm PIN</Label>
-                        <PinInput 
-                          onComplete={(pin) => setConfirmPin(pin)} 
+                        <PinInput
+                          onComplete={(pin) => setConfirmPin(pin)}
                           error={confirmPin.length === 4 && newPin !== confirmPin}
                         />
                       </div>
@@ -360,14 +398,14 @@ const Auth = () => {
                   </div>
 
                   <div className="flex gap-2 pt-4">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       onClick={() => setSetupStep("info")}
                       className="flex-1"
                     >
                       Back
                     </Button>
-                    <Button 
+                    <Button
                       onClick={handleSetupComplete}
                       disabled={loading || newPin.length !== 4 || confirmPin.length !== 4}
                       className="flex-1"

@@ -20,17 +20,56 @@ export const useEvents = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const EVENTS_STORAGE_KEY = 'zenith-events-cache';
+
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["events"],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+
       const { data, error } = await supabase
         .from("events")
         .select("*")
         .order("start_time", { ascending: true });
 
       if (error) throw error;
-      return data as Event[];
+
+      const remoteEvents = data as Event[];
+
+      // PERSISTENCE LOGIC:
+      const cached = localStorage.getItem(EVENTS_STORAGE_KEY);
+      const localEvents = cached ? JSON.parse(cached) as Event[] : [];
+
+      if (remoteEvents.length > 0) {
+        localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(remoteEvents));
+        return remoteEvents;
+      } else if (localEvents.length > 0) {
+        console.log("Migrating local events to new user identity...", user.id);
+        const migratedEvents = localEvents.map(({ id, created_at, updated_at, ...e }) => ({
+          ...e,
+          user_id: user.id
+        }));
+
+        const { data: syncedData, error: syncError } = await supabase
+          .from("events")
+          .insert(migratedEvents)
+          .select();
+
+        if (syncError) {
+          console.error("Event migration error:", syncError);
+          return [];
+        }
+
+        if (syncedData) {
+          localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(syncedData));
+          return syncedData as Event[];
+        }
+      }
+
+      return remoteEvents;
     },
+    staleTime: 0,
   });
 
   const createEvent = useMutation({

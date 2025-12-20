@@ -69,23 +69,51 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
                 setProfile(userProfile);
                 localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
             } else {
-                // Fallback to auth metadata if profile doesn't exist yet
-                const fallbackProfile: UserProfile = {
-                    id: user.id,
-                    user_id: user.id,
-                    display_name: user.user_metadata?.full_name || user.user_metadata?.display_name || user.email?.split('@')[0] || "User",
-                    date_of_birth: null,
-                    gender: null,
-                    phone: null,
-                    pin_hash: null,
-                    biometric_enabled: false,
-                    created_at: new Date().toISOString(),
-                    updated_at: new Date().toISOString(),
-                };
-                setProfile(fallbackProfile);
-                // Note: We don't save fallback to DB until they edit, but strictly we could cache it?
-                // Let's cache it so it persists on reload even if not in DB yet.
-                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(fallbackProfile));
+                // DB has no profile. Check if we have one in local storage.
+                const cached = localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (cached) {
+                    const cachedProfile = JSON.parse(cached);
+
+                    // IF we have a cached profile but for a DIFFERENT UID, migrate it!
+                    if (cachedProfile.user_id !== user.id) {
+                        console.log("Migrating device profile to new identity...");
+                        const migratedProfile = {
+                            ...cachedProfile,
+                            user_id: user.id,
+                            updated_at: new Date().toISOString()
+                        };
+                        setProfile(migratedProfile);
+                        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(migratedProfile));
+
+                        // Sync to DB
+                        supabase.from("user_profiles").upsert([migratedProfile]).then(({ error }) => {
+                            if (error) console.error("Identity migration failed:", error);
+                        });
+                    } else {
+                        // Use cached profile directly
+                        setProfile(cachedProfile);
+                        // Background sync to DB if it's missing there but we have it here
+                        supabase.from("user_profiles").upsert([cachedProfile]).then(({ error }) => {
+                            if (error) console.error("Auto-sync failed:", error);
+                        });
+                    }
+                } else {
+                    // Fallback to auth metadata if profile doesn't exist anywhere
+                    const fallbackProfile: UserProfile = {
+                        id: user.id,
+                        user_id: user.id,
+                        display_name: user.user_metadata?.full_name || user.user_metadata?.display_name || user.email?.split('@')[0] || "User",
+                        date_of_birth: null,
+                        gender: null,
+                        phone: null,
+                        pin_hash: null,
+                        biometric_enabled: false,
+                        created_at: new Date().toISOString(),
+                        updated_at: new Date().toISOString(),
+                    };
+                    setProfile(fallbackProfile);
+                    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(fallbackProfile));
+                }
             }
         } catch (error: any) {
             console.error("Error fetching profile:", error);
@@ -163,7 +191,8 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
                 fetchProfile();
             } else if (event === 'SIGNED_OUT') {
                 setProfile(null);
-                localStorage.removeItem(PROFILE_STORAGE_KEY);
+                // We DON'T remove the profile from localStorage anymore.
+                // This allows the app to "remember" the device data for the next PIN login.
             }
         });
 

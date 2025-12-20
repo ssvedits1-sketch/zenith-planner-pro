@@ -56,6 +56,7 @@ const Profile = () => {
     const [dateOfBirth, setDateOfBirth] = useState("");
     const [gender, setGender] = useState("");
     const [phone, setPhone] = useState("");
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     // Preferences (local state for now, assuming these might move to DB later or stay local)
     const [language, setLanguage] = useState("en");
@@ -99,7 +100,32 @@ const Profile = () => {
         }
     }, []);
 
+    const validate = () => {
+        const newErrors: Record<string, string> = {};
+
+        if (!displayName.trim()) {
+            newErrors.displayName = "Name is required";
+        } else if (displayName.length < 2) {
+            newErrors.displayName = "Name must be at least 2 characters";
+        }
+
+        if (phone && !/^\+?[1-9]\d{9,14}$/.test(phone.replace(/\s/g, ""))) {
+            newErrors.phone = "Invalid phone number format (e.g. +91 9876543210)";
+        }
+
+        if (dateOfBirth) {
+            const birthDate = new Date(dateOfBirth);
+            if (birthDate > new Date()) {
+                newErrors.dateOfBirth = "Date of birth cannot be in the future";
+            }
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
     const handleSaveProfile = async () => {
+        if (!validate()) return;
         setLoading(true);
         try {
             await updateProfile({
@@ -321,9 +347,11 @@ const Profile = () => {
                                     disabled={!isEditing}
                                     className={cn(
                                         "bg-slate-50/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 transition-all focus:bg-white dark:focus:bg-slate-950",
-                                        !isEditing && "opacity-70 cursor-not-allowed bg-transparent border-transparent px-0 font-medium text-lg"
+                                        !isEditing && "opacity-70 cursor-not-allowed bg-transparent border-transparent px-0 font-medium text-lg",
+                                        errors.displayName && "border-red-500 focus:ring-red-500"
                                     )}
                                 />
+                                {errors.displayName && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.displayName}</p>}
                             </div>
 
                             <div className="space-y-2">
@@ -339,9 +367,11 @@ const Profile = () => {
                                     disabled={!isEditing}
                                     className={cn(
                                         "bg-slate-50/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 transition-all focus:bg-white dark:focus:bg-slate-950",
-                                        !isEditing && "opacity-70 cursor-not-allowed bg-transparent border-transparent px-0 font-medium"
+                                        !isEditing && "opacity-70 cursor-not-allowed bg-transparent border-transparent px-0 font-medium",
+                                        errors.dateOfBirth && "border-red-500 focus:ring-red-500"
                                     )}
                                 />
+                                {errors.dateOfBirth && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.dateOfBirth}</p>}
                             </div>
 
                             <div className="space-y-2">
@@ -376,9 +406,11 @@ const Profile = () => {
                                     disabled={!isEditing}
                                     className={cn(
                                         "bg-slate-50/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 transition-all focus:bg-white dark:focus:bg-slate-950",
-                                        !isEditing && "opacity-70 cursor-not-allowed bg-transparent border-transparent px-0 font-medium"
+                                        !isEditing && "opacity-70 cursor-not-allowed bg-transparent border-transparent px-0 font-medium",
+                                        errors.phone && "border-red-500 focus:ring-red-500"
                                     )}
                                 />
+                                {errors.phone && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.phone}</p>}
                             </div>
                         </div>
                     </CardContent>

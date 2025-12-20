@@ -27,17 +27,57 @@ export const useTasks = () => {
   const { recordTaskCompletion } = useStreaks();
   const { addXp, unlockBadge } = useGamification();
 
+  const TASKS_STORAGE_KEY = 'zenith-tasks-cache';
+
   const { data: tasks = [], isLoading } = useQuery({
     queryKey: ["tasks"],
     queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+
       const { data, error } = await supabase
         .from("tasks")
         .select("*")
         .order("due_date", { ascending: true });
 
       if (error) throw error;
-      return data as Task[];
+
+      const remoteTasks = data as Task[];
+
+      // PERSISTENCE LOGIC:
+      const cached = localStorage.getItem(TASKS_STORAGE_KEY);
+      const localTasks = cached ? JSON.parse(cached) as Task[] : [];
+
+      if (remoteTasks.length > 0) {
+        localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(remoteTasks));
+        return remoteTasks;
+      } else if (localTasks.length > 0) {
+        // MIGRATION: Push local tasks to new identity if DB is empty
+        console.log("Migrating local tasks to new user identity...", user.id);
+        const migratedTasks = localTasks.map(({ id, created_at, updated_at, ...t }) => ({
+          ...t,
+          user_id: user.id,
+        }));
+
+        const { data: syncedData, error: syncError } = await supabase
+          .from("tasks")
+          .insert(migratedTasks)
+          .select();
+
+        if (syncError) {
+          console.error("Task migration error:", syncError);
+          return [];
+        }
+
+        if (syncedData) {
+          localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(syncedData));
+          return syncedData as Task[];
+        }
+      }
+
+      return remoteTasks;
     },
+    staleTime: 0,
   });
 
   const createTask = useMutation({

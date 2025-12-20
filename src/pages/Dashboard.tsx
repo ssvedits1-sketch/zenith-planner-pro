@@ -693,7 +693,11 @@ const Dashboard = () => {
               currentDayEvents.map((event) => (
                 <div
                   key={event.id}
-                  onClick={() => handleEditEvent(event)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleEditEvent(event);
+                  }}
                   className="flex items-start gap-4 p-4 rounded-3xl bg-white/80 dark:bg-card/40 backdrop-blur-md border border-white/20 dark:border-white/5 shadow-sm hover:shadow-elegant transition-all duration-300 cursor-pointer group"
                 >
                   <div className="flex flex-col items-center justify-center min-w-[4.5rem] py-2 px-3 rounded-2xl bg-secondary/50 dark:bg-primary/10 group-hover:bg-primary/20 transition-colors">
@@ -737,7 +741,11 @@ const Dashboard = () => {
                 {currentDayTasks.map((task) => (
                   <div
                     key={task.id}
-                    onClick={() => handleEditTask(task)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleEditTask(task);
+                    }}
                     className="flex items-center gap-4 p-4 rounded-2xl bg-white/50 dark:bg-card/30 backdrop-blur-sm border border-border/50 hover:border-primary/50 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group"
                   >
                     <div className={cn(
@@ -795,6 +803,7 @@ const Dashboard = () => {
       ))}
 
       <EditorDialog
+        key={isEditorOpen ? (editingItem?.id || `new-${editorType}`) : 'closed'}
         open={isEditorOpen}
         onOpenChange={setIsEditorOpen}
         type={editorType}
