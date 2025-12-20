@@ -115,6 +115,9 @@ const Dashboard = () => {
           newLayout = [...newLayout, ...missingWidgets];
         }
 
+        // 4. Force hero to be visible if it's currently hidden (as per user request to add it)
+        newLayout = newLayout.map(w => w.id === 'hero' ? { ...w, visible: true } : w);
+
         setLayout(newLayout);
       } catch (e) {
         console.error("Failed to parse layout", e);
@@ -430,7 +433,7 @@ const Dashboard = () => {
               </div>
 
               {/* User Name - Large & Bold with Text Gradient */}
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-white/80 tracking-tight mb-2 drop-shadow-2xl group-hover:scale-[1.02] transition-transform origin-left">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-white/80 tracking-tight mb-2 drop-shadow-2xl group-hover:scale-[1.02] transition-transform origin-left">
                 {profile?.display_name || "User"}
               </h1>
 
